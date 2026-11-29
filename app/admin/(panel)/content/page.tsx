@@ -14,7 +14,13 @@ export default async function ContentIndex() {
           <h1>Edit the site</h1>
           <p className="adm-muted">Changes go live as soon as you save. Sections you never saved use the default text from the code.</p>
         </div>
+        <a className="adm-btn" href="/admin/content/export" download>
+          Download content backup
+        </a>
       </div>
+      <p className="adm-note">
+        Edits live in the database, not in git. Download the backup and put it at <code>content/saved.json</code> in the repo, then commit, so a fresh deploy keeps your changes.
+      </p>
       <div className="adm-sections">
         {SECTIONS.map((s) => (
           <Link key={s.key} href={`/admin/content/${s.key}`} className="adm-section-link">

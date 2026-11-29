@@ -1,7 +1,15 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
-import { defaultContent, type ContentKey, type SiteContent } from "@/lib/content";
+import { defaultContent as codeDefaults, type ContentKey, type SiteContent } from "@/lib/content";
+import savedSnapshot from "@/content/saved.json";
 import { getDb } from "./db";
+
+/**
+ * Defaults = lib/content.ts overlaid with content/saved.json, the dashboard content exported into git
+ * (`npm run content:export`). So whatever was edited in the dashboard survives a fresh deploy or a new database.
+ * The live database still wins over both.
+ */
+const defaultContent = { ...codeDefaults, ...(savedSnapshot as Partial<SiteContent>) } as SiteContent;
 
 export const CONTENT_TAG = "content";
 
@@ -60,4 +68,13 @@ export async function resetSection(key: ContentKey) {
   const db = await getDb();
   if (!db) throw new Error("MONGODB_URI is not set.");
   await db.collection<ContentDoc>("content").deleteOne({ _id: key });
+}
+
+/** Only the sections saved in the dashboard (no defaults), sorted by key. This is what content/saved.json holds. */
+export async function getSavedContent() {
+  const db = await getDb();
+  if (!db) return {} as Record<string, unknown>;
+  const docs = await db.collection<ContentDoc>("content").find().toArray();
+  docs.sort((a, b) => String(a._id).localeCompare(String(b._id)));
+  return Object.fromEntries(docs.filter((d) => d._id in codeDefaults).map((d) => [d._id, d.data]));
 }
