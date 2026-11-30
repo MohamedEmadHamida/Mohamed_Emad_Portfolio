@@ -1,0 +1,245 @@
+{
+  "experience": [
+    {
+      "when": "2023 — Now",
+      "title": "Freelance 3D Artist",
+      "links": [
+        {
+          "label": "Mostaql",
+          "href": "https://mostaql.com/u/Mohamed_Emad_1/reviews"
+        },
+        {
+          "label": "Upwork",
+          "href": "https://www.upwork.com/freelancers/~01a2315df48ee11661"
+        }
+      ],
+      "text": "3D animations for advertising and product visualization, plus models and game assets. Client projects handled from brief to final delivery."
+    },
+    {
+      "when": "2025 — 2026",
+      "title": "Diploma, 3D FX Dynamics & Simulation",
+      "org": "Information Technology Institute · Smart Village",
+      "text": "A nine-month program in dynamics and simulation for FX."
+    },
+    {
+      "when": "Feb — May 2025",
+      "title": "Freelancing Coach",
+      "org": "Eyouth · Digital Egypt Pioneers Initiative",
+      "text": "Trained university students to build profiles, position services and win projects. Over 90% of trainees reached their freelancing targets."
+    },
+    {
+      "when": "2021 — 2025",
+      "title": "B.Sc. Computer Science",
+      "org": "Higher Future Institute for Specialized Technological Studies",
+      "text": "Graduation project: Smart Medical Pill Dispenser, graded A+."
+    },
+    {
+      "when": "2025",
+      "title": "Awards",
+      "org": "Smart Medical Pill Dispenser",
+      "awards": [
+        "2nd place, Software Track, National Forum for Scientific & Engineering Innovations",
+        "1st place, Integrated System, Talents Competition, East Cairo"
+      ]
+    }
+  ],
+  "heroRoles": [
+    "3D FX Artist",
+    "3D Generalist",
+    "Programmer",
+    "Product Animation",
+    "CGI Advertising"
+  ],
+  "renderWall": [
+    {
+      "title": "Caramel Pour",
+      "tag": "Product Animation",
+      "src": "/gallery/caramel-pour.webp",
+      "desc": "Ferrero Rocher remake. Caramel fluid simulation over the hazelnut."
+    },
+    {
+      "title": "Toy",
+      "tag": "3D Animation",
+      "src": "/gallery/toy.webm",
+      "desc": "A toy dinosaur and a ball in a dark room."
+    },
+    {
+      "title": "Smart LED Poolside",
+      "tag": "CGI Advertising",
+      "src": "/gallery/led-poolside.webp",
+      "desc": "Creative Point pool light, key visual."
+    },
+    {
+      "title": "Desert Oasis",
+      "tag": "Environments",
+      "src": "/gallery/desert-oasis.webp",
+      "desc": "Dunes, palms and still water at golden hour, built in Houdini."
+    },
+    {
+      "title": "Explosion",
+      "tag": "FX & Simulation",
+      "src": "/gallery/explosion.webm",
+      "desc": "Pyro explosion simulation."
+    },
+    {
+      "title": "Leather Satchel",
+      "tag": "Modeling & Lookdev",
+      "src": "/gallery/satchel.webp",
+      "desc": "Tooled leather, brass buckles and years of wear in the textures."
+    },
+    {
+      "title": "Procedural Flower",
+      "tag": "Houdini",
+      "src": "/gallery/procedural-flower.webp",
+      "desc": "Daisies built procedurally in Houdini."
+    },
+    {
+      "title": "Octopus Bookmark",
+      "tag": "3D Printing",
+      "src": "/gallery/octopus-bookmark.webm",
+      "desc": "Turntable of the octopus from the animal bookmark set."
+    },
+    {
+      "title": "Crumble Splash",
+      "tag": "Product Animation",
+      "src": "/gallery/nut-crumble-splash.webp",
+      "desc": "Nut crumble hitting the chocolate, rigid-body simulation."
+    },
+    {
+      "title": "Sponge Character",
+      "tag": "Character",
+      "src": "/gallery/sponge-character.webp",
+      "desc": "3D SpongeBob character design, modeled and textured in Blender."
+    },
+    {
+      "title": "Gas Station",
+      "tag": "LIGHTING KARAMA",
+      "src": "/gallery/gas-station-sunset.webp",
+      "desc": "LIGHTING KARAMA"
+    },
+    {
+      "title": "JAVERNE Perfume",
+      "tag": "Product Animation",
+      "src": "/gallery/javerne-perfume.webm",
+      "desc": "Luxury perfume bottle with a volumetric smoke simulation, made in Blender."
+    },
+    {
+      "title": "White Sneaker",
+      "tag": "Product Render",
+      "src": "/gallery/sneaker-white.webp",
+      "desc": "Floating sneaker product shot."
+    },
+    {
+      "title": "Character grooming",
+      "tag": "grooming",
+      "src": "/gallery/portrait-clay.webp",
+      "desc": "Character grooming in Houdini Karma."
+    },
+    {
+      "title": "LED Lineup",
+      "tag": "CGI Advertising",
+      "src": "/gallery/led-lineup.webp",
+      "desc": "Smart LED lineup with warm reflections."
+    },
+    {
+      "title": "Diner at Night",
+      "tag": "LIGHTING KARAMA",
+      "src": "/gallery/diner-night.webp",
+      "desc": "LIGHTING KARAMA"
+    },
+    {
+      "title": "Hazelnut Scatter",
+      "tag": "Product Animation",
+      "src": "/gallery/hazelnut-scatter.webp",
+      "desc": "Hazelnut pieces settling on the table."
+    },
+    {
+      "title": "Ramadan Lanterns",
+      "tag": "3D Printing",
+      "src": "/gallery/lanterns.webp",
+      "desc": "Two lanterns designed for printing."
+    },
+    {
+      "title": "Satchel Close-up",
+      "tag": "Modeling & Lookdev",
+      "src": "/gallery/satchel-closeup.webp",
+      "desc": "Tooled flap and brass buckle."
+    },
+    {
+      "title": "Stylized Spray Can",
+      "tag": "Game Asset",
+      "src": "/gallery/spray-can.webp",
+      "desc": "Game-ready energy spray can, low and high poly, with Unity-ready textures."
+    },
+    {
+      "title": "Gas Station at Dusk",
+      "tag": "LIGHTING KARAMA",
+      "src": "/gallery/gas-station-dusk.webp",
+      "desc": "The gas station under a blue dusk sky. LIGHTING KARAMA"
+    },
+    {
+      "title": "Flower Macro",
+      "tag": "Houdini",
+      "src": "/gallery/flower-macro.webp",
+      "desc": "Macro of the procedural daisy."
+    },
+    {
+      "title": "Yellow Sneaker",
+      "tag": "Product Render",
+      "src": "/gallery/sneaker-yellow.webp",
+      "desc": "Sneaker on a yellow backdrop."
+    },
+    {
+      "title": "Sponge Close-up",
+      "tag": "Character",
+      "src": "/gallery/sponge-closeup.webp",
+      "desc": "Close-up of the SpongeBob model's sponge material."
+    },
+    {
+      "title": "Diner by Day",
+      "tag": "LIGHTING KARAMA",
+      "src": "/gallery/diner-day.webp",
+      "desc": "The diner in daylight. LIGHTING KARAMA"
+    },
+    {
+      "title": "Victorian House",
+      "tag": "Architecture",
+      "src": "/gallery/forest-house.webp",
+      "desc": "A Victorian-style house in a forest, modeled and rendered in Blender."
+    },
+    {
+      "title": "Flower",
+      "tag": "Houdini",
+      "src": "https://qaho70gbiwewhi8y.public.blob.vercel-storage.com/gallery/procedural-flower-houdini-v02-rED5Jb9e9FZCnG9whRmdDsQKfpmjGD.webp",
+      "desc": "Macro of the procedural daisy."
+    },
+    {
+      "title": "Flower",
+      "tag": "Karma Render",
+      "src": "https://qaho70gbiwewhi8y.public.blob.vercel-storage.com/gallery/v03-saoArTzgAY0ZYvMrPyZteHk3m8pAxz.webp",
+      "desc": "Macro of the procedural daisy."
+    },
+    {
+      "title": "lantern",
+      "tag": "3D Printing",
+      "src": "https://qaho70gbiwewhi8y.public.blob.vercel-storage.com/gallery/lantern2-Lxl47TPYMS6ITjtWeikDcJs6gMxcww.webp",
+      "desc": "Blender"
+    },
+    {
+      "title": "Desert Oasis",
+      "tag": "Houdini",
+      "src": "https://qaho70gbiwewhi8y.public.blob.vercel-storage.com/projects/breakdown-mohamed-emad-v02-cmIEQ3DoeVnzugQfMXhB97J1KkEgA5.webm",
+      "desc": "procedural Oasis"
+    }
+  ],
+  "site": {
+    "accent": "#ff3b1d",
+    "name": "Mohamed Emad",
+    "role": "3D FX Generalist & Programmer",
+    "availability": "Available for Freelance, Part-Time & Full-Time",
+    "description": "3D FX Generalist focused on Product Advertising, CGI Animation & 3D Printing. Specialized in Houdini FX, Pyro, FLIP Fluids & RBD. Skilled in Houdini, Blender & Maya.",
+    "location": "Cairo, Egypt",
+    "email": "mohamedemadhamida@gmail.com",
+    "cvUrl": "https://qaho70gbiwewhi8y.public.blob.vercel-storage.com/cv/mohamed-emad-cv-gfngQZaq0Z0nXlfhJe6e37RAO5gQvQ.pdf"
+  }
+}
