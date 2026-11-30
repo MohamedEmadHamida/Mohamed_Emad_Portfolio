@@ -24,6 +24,7 @@ Needs Node 20.9 or newer. Without `MONGODB_URI` the site still runs on the defau
 | `SESSION_SECRET` | Random string, 32+ characters. Signs the login cookie and the daily visitor hash |
 | `BLOB_READ_WRITE_TOKEN` | Added by Vercel when you create a Blob store. Without it, uploads go to `public/uploads` (this machine only) |
 | `GITHUB_TOKEN` | Optional. Fine-grained token (this repo, Contents: Read and write) for the "Save to GitHub" button. `GITHUB_REPO` and `GITHUB_BRANCH` override the defaults |
+| `RESEND_API_KEY` | Optional. Emails you each contact-form message (`CONTACT_TO`, `CONTACT_FROM` to change recipient / sender). Messages are saved in `/admin/messages` either way |
 | `NEXT_PUBLIC_SITE_URL` | Optional. The public URL once there is a custom domain |
 
 ## Dashboard (`/admin`)
@@ -37,6 +38,7 @@ Needs Node 20.9 or newer. Without `MONGODB_URI` the site still runs on the defau
 - **Keeping dashboard edits in git**: edits are stored in MongoDB, not in the repo. On the Content page, "Download content backup"
   gives `saved.json`; put it at `content/saved.json` and commit. It overlays `lib/content.ts` as the defaults, so a new deploy or
   database keeps your content. (`npm run content:export` / `content:import` do the same from the terminal.)
+- **Messages** (`/admin/messages`): contact-form submissions with mark read/unread, archive and delete. Honeypot field and 3 messages per visitor per hour against spam.
 - **Uploads**: every image field (project covers, galleries, render wall, showreel poster, asset previews)
   and every file field (free asset downloads, the CV) has an Upload button; you can also drop a file on it.
   Project galleries have "Upload images" to add several at once. Files go straight from the browser to
