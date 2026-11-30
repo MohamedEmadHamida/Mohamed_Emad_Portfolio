@@ -19,7 +19,7 @@ export function Contact({ site, socials }: { site: SiteContent["site"]; socials:
             {site.email} <i>↗</i>
           </a>
         </div>
-        <ContactForm className="c5" style={vars({ "--d": "120ms" })} />
+        <ContactForm className="c5" email={site.email} style={vars({ "--d": "120ms" })} />
       </div>
       <div className="bar grid12">
         <div className="c6">

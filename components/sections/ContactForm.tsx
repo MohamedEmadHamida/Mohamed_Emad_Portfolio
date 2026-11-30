@@ -11,15 +11,18 @@ const checks: Record<Field, (v: string) => boolean> = {
   message: (v) => v.trim().length >= 20,
 };
 
-/** Validates only. Sending is added with the backend in part 6. */
-export function ContactForm({ className, style }: { className?: string; style?: CSSProperties }) {
+/** Validates in the browser, then posts to /api/contact (saved in the dashboard inbox, emailed if RESEND_API_KEY is set). */
+export function ContactForm({ className, style, email }: { className?: string; style?: CSSProperties; email?: string }) {
   const [bad, setBad] = useState<Partial<Record<Field, boolean>>>({});
   const [note, setNote] = useState("");
+  const [sending, setSending] = useState(false);
   const formRef = useRef<HTMLFormElement>(null);
 
-  function onSubmit(e: FormEvent<HTMLFormElement>) {
+  async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const data = new FormData(e.currentTarget);
+    if (sending) return;
+    const form = e.currentTarget;
+    const data = new FormData(form);
     const next: Partial<Record<Field, boolean>> = {};
     let first: Field | null = null;
     for (const f of Object.keys(checks) as Field[]) {
@@ -31,9 +34,30 @@ export function ContactForm({ className, style }: { className?: string; style?: 
     if (first) {
       formRef.current?.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
       setNote("");
-    } else {
-      track("form_submit");
-      setNote("The form is valid. Nothing was sent, because sending is added with the backend.");
+      return;
+    }
+    setSending(true);
+    setNote("Sending…");
+    try {
+      const res = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(Object.fromEntries(data)),
+      });
+      const out = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+      if (res.ok && out.ok) {
+        track("form_submit");
+        form.reset();
+        setNote("Sent. Thank you, I reply within two working days.");
+      } else if (res.status === 503 || out.error === "unavailable") {
+        setNote(`Could not send right now. Please email me${email ? ` at ${email}` : ""}.`);
+      } else {
+        setNote(out.error || "Something went wrong. Please try again.");
+      }
+    } catch {
+      setNote(`No connection. Please try again${email ? ` or email ${email}` : ""}.`);
+    } finally {
+      setSending(false);
     }
   }
 
@@ -56,8 +80,13 @@ export function ContactForm({ className, style }: { className?: string; style?: 
         <textarea id="f-msg" name="message" required />
         <p className="err">Write at least 20 characters about the project.</p>
       </div>
+      {/* Honeypot: hidden from people, bots fill it in. */}
+      <div aria-hidden="true" style={{ position: "absolute", left: "-9999px", width: 1, height: 1, overflow: "hidden" }}>
+        <label htmlFor="f-web">Website</label>
+        <input id="f-web" name="website" tabIndex={-1} autoComplete="off" />
+      </div>
       <div className="cta">
-        <button className="btn primary" type="submit">Send message</button>
+        <button className="btn primary" type="submit" disabled={sending}>{sending ? "Sending…" : "Send message"}</button>
       </div>
       <p className="note" role="status">{note}</p>
     </form>
