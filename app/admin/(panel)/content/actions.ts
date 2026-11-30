@@ -4,6 +4,7 @@ import { revalidatePath, updateTag } from "next/cache";
 import { requireAdmin } from "@/lib/server/auth";
 import { CONTENT_TAG, resetSection, saveSection } from "@/lib/server/content-store";
 import { sanitize, sectionByKey } from "@/lib/cms-schema";
+import { saveContentToGithub } from "@/lib/server/github-sync";
 
 export type SaveResult = { ok: boolean; errors?: string[]; message?: string };
 
@@ -48,4 +49,14 @@ export async function resetContent(key: string): Promise<SaveResult> {
   }
   refreshSite();
   return { ok: true, message: "Back to the default content." };
+}
+
+export async function saveToGithub(): Promise<SaveResult> {
+  await requireAdmin();
+  try {
+    const r = await saveContentToGithub();
+    return r.ok ? { ok: true, message: r.message } : { ok: false, errors: [r.message] };
+  } catch (err) {
+    return { ok: false, errors: [err instanceof Error ? err.message : "Could not reach GitHub."] };
+  }
 }

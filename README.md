@@ -23,6 +23,7 @@ Needs Node 20.9 or newer. Without `MONGODB_URI` the site still runs on the defau
 | `ADMIN_PASSWORD` | Password for `/admin` |
 | `SESSION_SECRET` | Random string, 32+ characters. Signs the login cookie and the daily visitor hash |
 | `BLOB_READ_WRITE_TOKEN` | Added by Vercel when you create a Blob store. Without it, uploads go to `public/uploads` (this machine only) |
+| `GITHUB_TOKEN` | Optional. Fine-grained token (this repo, Contents: Read and write) for the "Save to GitHub" button. `GITHUB_REPO` and `GITHUB_BRANCH` override the defaults |
 | `NEXT_PUBLIC_SITE_URL` | Optional. The public URL once there is a custom domain |
 
 ## Dashboard (`/admin`)

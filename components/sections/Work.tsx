@@ -65,7 +65,7 @@ export function Work({ projects, page = false }: { projects: Project[]; page?: b
       </ul>
       {!page && (
         <div className="more">
-          <Link className="btn" href="/projects">
+          <Link className="btn more-btn" href="/projects">
             All projects
           </Link>
         </div>

@@ -249,6 +249,12 @@ main{position:relative;width:100%;overflow-x:hidden}
 .card-side .out{display:block;margin-top:.5rem;color:var(--accent);font-weight:500}
 .card .cat{margin-top:.75rem;letter-spacing:.22em}
 .more{margin-top:4rem;display:flex;justify-content:center}
+.more-btn{padding:1.3rem 2.6rem;font-size:1rem;letter-spacing:.18em;transition:transform .5s cubic-bezier(.2,.7,.2,1),box-shadow .5s ease-out,background .34s ease-out,color .34s ease-out,border-color .34s ease-out}
+@media (hover:hover){
+  /* Cursor anywhere over the Work section: the button grows and lights up. On the button itself, more. */
+  #work:hover .more-btn{transform:scale(1.07);border-color:var(--accent);color:var(--accent);box-shadow:0 0 0 1px color-mix(in srgb,var(--accent) 45%,transparent),0 0 2.4rem color-mix(in srgb,var(--accent) 32%,transparent)}
+  #work .more-btn:hover{transform:scale(1.14);background:var(--accent);border-color:var(--accent);color:var(--background);box-shadow:0 0 3.2rem color-mix(in srgb,var(--accent) 55%,transparent)}
+}
 
 /* render wall (infinite draggable gallery) */
 .wall{padding-top:var(--section)}
@@ -309,6 +315,7 @@ body.pg-focused #pg-dim{background:rgba(0,0,0,.72)}
 .quote p span{display:inline-block;opacity:0;transform:translateY(18px);animation:word .52s cubic-bezier(.165,.84,.44,1) forwards;animation-delay:calc(var(--i)*22ms)}
 @keyframes word{to{opacity:1;transform:none}}
 .quote footer{margin-top:2rem}
+@media (prefers-reduced-motion:reduce){#work .more-btn,#work:hover .more-btn{transform:none}}
 @media (prefers-reduced-motion:reduce){.quote p span{animation:none;opacity:1;transform:none}}
 
 /* experience */
@@ -447,6 +454,7 @@ form{display:grid;gap:1.75rem}
   .work{margin-top:2rem;row-gap:3rem}
   .card-row{margin-top:1rem;padding-top:1rem}
   .more{margin-top:3rem}
+  .more-btn{padding:1.05rem 1.9rem;font-size:.875rem}
 
   .stats{margin-top:2.5rem}
   .stats div{padding:1.75rem 0}
