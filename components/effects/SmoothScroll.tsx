@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import Lenis from "lenis";
-import { getLenis, markBooted, scrollToElement, setLenis } from "@/lib/client";
+import { getLenis, markBooted, scrollToElement, setLenis, WHEEL_EASING, WHEEL_DURATION } from "@/lib/client";
 
 /**
  * Lenis smooth scrolling, smooth scrolling for every in-page "#id" link,
@@ -15,8 +15,8 @@ export function SmoothScroll() {
 
   useEffect(() => {
     markBooted();
-    // A lower lerp makes wheel scrolling glide a little longer before it settles.
-    const lenis = new Lenis({ smoothWheel: true, lerp: 0.08 });
+    // Wheel scrolling eases in and out over a fixed duration (when duration + easing are set, Lenis uses them instead of lerp).
+    const lenis = new Lenis({ smoothWheel: true, duration: WHEEL_DURATION, easing: WHEEL_EASING });
     setLenis(lenis);
     let raf = requestAnimationFrame(function loop(t) {
       lenis.raf(t);

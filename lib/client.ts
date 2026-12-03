@@ -40,6 +40,10 @@ export const markBooted = () => { booted = true; };
 /** Ease in and out: starts gently, speeds up, settles softly. */
 const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
+/** Wheel scrolling: gentle ease in and out (sine is softer than cubic, so repeated wheel ticks do not feel sticky). */
+export const WHEEL_EASING = (t: number) => -(Math.cos(Math.PI * t) - 1) / 2;
+export const WHEEL_DURATION = 1.15;
+
 export function scrollToElement(el: HTMLElement) {
   if (lenis) {
     // Longer trips take a little longer, so far jumps do not feel like a teleport.
