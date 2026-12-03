@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import Lenis from "lenis";
-import { getLenis, markBooted, scrollToElement, setLenis, WHEEL_EASING, WHEEL_DURATION } from "@/lib/client";
+import { getLenis, markBooted, prefersReducedMotion, scrollToElement, setLenis, WHEEL_EASING, WHEEL_DURATION } from "@/lib/client";
 
 /**
  * Lenis smooth scrolling, smooth scrolling for every in-page "#id" link,
@@ -16,7 +16,15 @@ export function SmoothScroll() {
   useEffect(() => {
     markBooted();
     // Wheel scrolling eases in and out over a fixed duration (when duration + easing are set, Lenis uses them instead of lerp).
-    const lenis = new Lenis({ smoothWheel: true, duration: WHEEL_DURATION, easing: WHEEL_EASING });
+    // With "reduce motion" on in the OS, Lenis would switch off everything, including the animated jump when a nav link is
+    // clicked (the page then teleports). So Lenis is told not to follow that setting; instead the wheel stays native for
+    // those visitors and only link clicks, a single deliberate movement, are animated.
+    const lenis = new Lenis({
+      smoothWheel: !prefersReducedMotion(),
+      respectReducedMotion: false,
+      duration: WHEEL_DURATION,
+      easing: WHEEL_EASING,
+    });
     setLenis(lenis);
     let raf = requestAnimationFrame(function loop(t) {
       lenis.raf(t);
