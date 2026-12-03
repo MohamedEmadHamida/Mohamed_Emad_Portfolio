@@ -3,7 +3,7 @@
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 import Lenis from "lenis";
-import { getLenis, markBooted, scrollToElement, setLenis, WHEEL_EASING, WHEEL_DURATION } from "@/lib/client";
+import { getLenis, markBooted, scrollToElement, setLenis, WHEEL_EASING, WHEEL_DURATION, WHEEL_MULTIPLIER } from "@/lib/client";
 
 /**
  * Lenis smooth scrolling, smooth scrolling for every in-page "#id" link,
@@ -22,6 +22,7 @@ export function SmoothScroll() {
       smoothWheel: true,
       respectReducedMotion: false,
       duration: WHEEL_DURATION,
+      wheelMultiplier: WHEEL_MULTIPLIER,
       easing: WHEEL_EASING,
     });
     setLenis(lenis);
