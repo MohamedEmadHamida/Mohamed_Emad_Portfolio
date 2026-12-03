@@ -40,9 +40,12 @@ export const markBooted = () => { booted = true; };
 /** Ease in and out: starts gently, speeds up, settles softly. */
 const easeInOutCubic = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
-/** Wheel scrolling: gentle ease in and out (sine is softer than cubic, so repeated wheel ticks do not feel sticky). */
-export const WHEEL_EASING = (t: number) => -(Math.cos(Math.PI * t) - 1) / 2;
-export const WHEEL_DURATION = 0.7;
+/**
+ * Wheel scrolling: reacts at once, then settles softly. A pure ease-in-out starts at zero speed, so every wheel tick
+ * felt delayed. This blends mostly ease-out (instant response) with a little ease-in-out (soft landing, no hard stop).
+ */
+export const WHEEL_EASING = (t: number) => 0.8 * (1 - Math.pow(1 - t, 3)) + 0.2 * (-(Math.cos(Math.PI * t) - 1) / 2);
+export const WHEEL_DURATION = 0.85;
 /** How far one wheel notch moves the page (1 = browser default). */
 export const WHEEL_MULTIPLIER = 1.25;
 
