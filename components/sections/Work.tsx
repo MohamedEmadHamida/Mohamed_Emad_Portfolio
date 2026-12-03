@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { categoryLabel, projectCategories, type Project, type ProjectCategory } from "@/lib/content";
@@ -12,7 +12,38 @@ const HOME_COUNT = 6;
 /** Project grid with a category filter. `page` renders it as the /projects page (h1, no "All projects" button). */
 export function Work({ projects, page = false }: { projects: Project[]; page?: boolean }) {
   const [filter, setFilter] = useState<ProjectCategory | "all">("all");
+  const workRef = useRef<HTMLUListElement>(null);
   const shown = projects.filter((p) => filter === "all" || p.category === filter).length;
+
+  useEffect(() => {
+    if (page || !workRef.current) return;
+    const list = workRef.current;
+    const mobile = matchMedia("(max-width:767px)");
+    let observer: IntersectionObserver | null = null;
+    const update = () => {
+      observer?.disconnect();
+      observer = null;
+      const cards = list.querySelectorAll<HTMLElement>(".card");
+      if (!mobile.matches) {
+        cards.forEach((card) => card.classList.remove("scroll-active"));
+        return;
+      }
+      const margin = Math.round(window.innerHeight * 0.4);
+      observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => entry.target.classList.toggle("scroll-active", entry.isIntersecting));
+      }, { rootMargin: `-${margin}px 0px -${margin}px 0px` });
+      cards.forEach((card) => observer?.observe(card));
+    };
+    update();
+    mobile.addEventListener("change", update);
+    window.addEventListener("resize", update);
+    return () => {
+      mobile.removeEventListener("change", update);
+      window.removeEventListener("resize", update);
+      observer?.disconnect();
+      list.querySelectorAll(".card").forEach((card) => card.classList.remove("scroll-active"));
+    };
+  }, [page, projects]);
 
   return (
     <section className={page ? "sec sub" : "sec"} id="work">
@@ -30,7 +61,7 @@ export function Work({ projects, page = false }: { projects: Project[]; page?: b
           </button>
         ))}
       </div>
-      <ul className={filter === "all" ? "work" : "work filtered"}>
+      <ul ref={workRef} className={filter === "all" ? "work" : "work filtered"}>
         {projects.map((p, i) => (
           <li
             key={p.slug}

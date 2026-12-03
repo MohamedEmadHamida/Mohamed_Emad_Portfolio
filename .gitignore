@@ -18,3 +18,7 @@ public/uploads/
 
 # Raw media library (source for public/projects and public/gallery), kept local only
 public/AllData/
+AGENTS.md
+package-lock.json
+.gitignore
+

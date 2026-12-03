@@ -40,7 +40,7 @@ export function RenderWall({ items: ITEMS }: { items: WallItem[] }) {
     const mo: Pt = { x: 0, y: 0 };
     let tmo: Pt = { x: 0, y: 0 };
     let cs = CFG.cell, tcs = CFG.cell, vp = { w: stage.clientWidth, h: stage.clientHeight };
-    let pressing = false, dragging = false, inertiaOn = false, pressPos: Pt = { x: 0, y: 0 }, startOff: Pt = { x: 0, y: 0 };
+    let pressing = false, dragging = false, inertiaOn = false, pressPos: Pt = { x: 0, y: 0 }, startOff: Pt = { x: 0, y: 0 }, pressCell: HTMLElement | null = null;
     let last = { x: 0, y: 0, t: 0 }, pressTimer = 0, lastT = performance.now(), raf = 0, visible = false;
     let focusOn = false, fcell: HTMLElement | null = null, typeT = 0, openY = 0, tilting = false, tiltRaf = 0;
     let rx = 0, ry = 0, trx = 0, tryY = 0;
@@ -190,6 +190,7 @@ export function RenderWall({ items: ITEMS }: { items: WallItem[] }) {
       commit();
       try { stage.setPointerCapture(e.pointerId); } catch { /* ignore */ }
       pressing = true; dragging = false;
+      pressCell = (e.target as Element).closest<HTMLElement>(".pg-cell");
       last = { x: e.clientX, y: e.clientY, t: performance.now() };
       vel = { x: 0, y: 0 };
       pressPos = { x: e.clientX, y: e.clientY };
@@ -233,9 +234,10 @@ export function RenderWall({ items: ITEMS }: { items: WallItem[] }) {
       tcs = CFG.cell;
       tmo = { x: 0, y: 0 };
       if (!was && e.type === "pointerup") {
-        const hit = document.elementFromPoint(e.clientX, e.clientY), c = hit?.closest<HTMLElement>(".pg-cell");
+        const hit = document.elementFromPoint(e.clientX, e.clientY), c = hit?.closest<HTMLElement>(".pg-cell") ?? pressCell;
         if (c) openFocus(c);
       }
+      pressCell = null;
     };
     const onLeave = () => { tmo = { x: 0, y: 0 }; };
 
