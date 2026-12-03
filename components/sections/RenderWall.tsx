@@ -41,8 +41,12 @@ export function RenderWall({ items: ITEMS }: { items: WallItem[] }) {
     let tmo: Pt = { x: 0, y: 0 };
     let cs = CFG.cell, tcs = CFG.cell, vp = { w: stage.clientWidth, h: stage.clientHeight };
     let pressing = false, dragging = false, inertiaOn = false, pressPos: Pt = { x: 0, y: 0 }, startOff: Pt = { x: 0, y: 0 }, pressCell: HTMLElement | null = null;
+    let dragThreshold = CFG.dragT;
+    let touchStart: { x: number; y: number; cell: HTMLElement | null; moved: boolean } | null = null;
     let last = { x: 0, y: 0, t: 0 }, pressTimer = 0, lastT = performance.now(), raf = 0, visible = false;
     let focusOn = false, fcell: HTMLElement | null = null, typeT = 0, openY = 0, tilting = false, tiltRaf = 0;
+    /** True only after a press that started on the open card or its backdrop. */
+    let closeArmed = false;
     let rx = 0, ry = 0, trx = 0, tryY = 0;
     const timers: number[] = [];
     const cache: Record<string, HTMLDivElement> = {};
@@ -56,11 +60,11 @@ export function RenderWall({ items: ITEMS }: { items: WallItem[] }) {
       return { W, H: W / r };
     };
 
-    /** Fills a thumb with the item's picture, or a muted looping video when the item is a video file. */
     /** Resized copy from Next's image optimizer; videos and unknown hosts are used as they are. */
     const sized = (src: string, w: number) => (isVideo(src) ? src : `/_next/image?url=${encodeURIComponent(src)}&w=${w}&q=75`);
     const THUMB_W = devicePixelRatio > 1.5 ? 640 : 384;
 
+    /** Fills a thumb with the item's picture, or a muted looping video when the item is a video file. */
     function setThumb(thumb: HTMLElement, src: string) {
       const old = thumb.querySelector("video");
       if (isVideo(src)) {
@@ -115,6 +119,19 @@ export function RenderWall({ items: ITEMS }: { items: WallItem[] }) {
         cache[key] = el;
       }
       return el;
+    }
+
+    function cellAtPoint(x: number, y: number) {
+      const hit = document.elementFromPoint(x, y)?.closest<HTMLElement>(".pg-cell");
+      if (hit) return hit;
+      let closest: HTMLElement | null = null, distance = Infinity;
+      for (const candidate of Object.values(cache)) {
+        const r = candidate.getBoundingClientRect();
+        if (x < r.left || x > r.right || y < r.top || y > r.bottom) continue;
+        const d = Math.hypot(x - (r.left + r.width / 2), y - (r.top + r.height / 2));
+        if (d < distance) { closest = candidate; distance = d; }
+      }
+      return closest;
     }
 
     const pinned = (prev: number, next: number, p: Pt, o: Pt): Pt => ({ x: p.x - ((p.x - o.x) / prev) * next, y: p.y - ((p.y - o.y) / prev) * next });
@@ -190,7 +207,9 @@ export function RenderWall({ items: ITEMS }: { items: WallItem[] }) {
       commit();
       try { stage.setPointerCapture(e.pointerId); } catch { /* ignore */ }
       pressing = true; dragging = false;
-      pressCell = (e.target as Element).closest<HTMLElement>(".pg-cell");
+      dragThreshold = e.pointerType === "touch" ? 10 : CFG.dragT;
+      pressCell = e.target instanceof Element ? e.target.closest<HTMLElement>(".pg-cell") : null;
+      pressCell ??= cellAtPoint(e.clientX, e.clientY);
       last = { x: e.clientX, y: e.clientY, t: performance.now() };
       vel = { x: 0, y: 0 };
       pressPos = { x: e.clientX, y: e.clientY };
@@ -202,7 +221,7 @@ export function RenderWall({ items: ITEMS }: { items: WallItem[] }) {
           target = pinned(cs, ns, p, offset);
           tcs = ns;
         }
-      }, CFG.pressDelay);
+      }, e.pointerType === "touch" ? 360 : CFG.pressDelay);
     };
 
     const onMove = (e: PointerEvent) => {
@@ -217,7 +236,7 @@ export function RenderWall({ items: ITEMS }: { items: WallItem[] }) {
       };
       last = { x: e.clientX, y: e.clientY, t: now };
       const dx = e.clientX - pressPos.x, dy = e.clientY - pressPos.y;
-      if (!dragging && Math.hypot(dx, dy) > CFG.dragT) { dragging = true; stage.classList.add("dragging"); startOff = { ...offset }; }
+      if (!dragging && Math.hypot(dx, dy) > dragThreshold) { dragging = true; stage.classList.add("dragging"); startOff = { ...offset }; }
       if (dragging) { offset = { x: startOff.x + dx, y: startOff.y + dy }; target = { ...offset }; }
     };
 
@@ -234,18 +253,38 @@ export function RenderWall({ items: ITEMS }: { items: WallItem[] }) {
       tcs = CFG.cell;
       tmo = { x: 0, y: 0 };
       if (!was && e.type === "pointerup") {
-        const hit = document.elementFromPoint(e.clientX, e.clientY), c = hit?.closest<HTMLElement>(".pg-cell") ?? pressCell;
+        const c = pressCell ?? cellAtPoint(e.clientX, e.clientY);
         if (c) openFocus(c);
       }
       pressCell = null;
     };
     const onLeave = () => { tmo = { x: 0, y: 0 }; };
+    const onTouchStart = (e: TouchEvent) => {
+      const touch = e.changedTouches[0];
+      if (e.touches.length !== 1 || !touch) { touchStart = null; return; }
+      const target = e.target instanceof Element ? e.target.closest<HTMLElement>(".pg-cell") : null;
+      touchStart = { x: touch.clientX, y: touch.clientY, cell: target ?? cellAtPoint(touch.clientX, touch.clientY), moved: false };
+    };
+    const onTouchMove = (e: TouchEvent) => {
+      const touch = e.changedTouches[0];
+      if (touchStart && touch && Math.hypot(touch.clientX - touchStart.x, touch.clientY - touchStart.y) > 10) touchStart.moved = true;
+    };
+    const onTouchEnd = (e: TouchEvent) => {
+      const start = touchStart, touch = e.changedTouches[0];
+      touchStart = null;
+      if (start?.cell && touch && !start.moved && Math.hypot(touch.clientX - start.x, touch.clientY - start.y) <= 10) openFocus(start.cell);
+    };
+    const onTouchCancel = () => { touchStart = null; };
 
     stage.addEventListener("pointerdown", onDown);
     stage.addEventListener("pointermove", onMove);
     stage.addEventListener("pointerup", onEnd);
     stage.addEventListener("pointercancel", onEnd);
     stage.addEventListener("pointerleave", onLeave);
+    stage.addEventListener("touchstart", onTouchStart, { passive: true });
+    stage.addEventListener("touchmove", onTouchMove, { passive: true });
+    stage.addEventListener("touchend", onTouchEnd, { passive: true });
+    stage.addEventListener("touchcancel", onTouchCancel, { passive: true });
 
     // focus card
     function stopType() { clearTimeout(typeT); caret.hidden = true; }
@@ -272,6 +311,8 @@ export function RenderWall({ items: ITEMS }: { items: WallItem[] }) {
     }
 
     function openFocus(c: HTMLElement) {
+      if (focusOn) return;
+      closeArmed = false;
       const it = ITEMS[+c.dataset.i!], r = c.getBoundingClientRect();
       track("wall_open", it.title);
       const { W, H } = fit(ratios[it.src] ?? 16 / 9);
@@ -331,7 +372,7 @@ export function RenderWall({ items: ITEMS }: { items: WallItem[] }) {
       Object.assign(card.style, { left: l + "px", top: t + "px", transform: `translate(-50%,-50%) scale(${s})`, opacity: "0" });
       dim.classList.remove("on");
       document.body.classList.remove("pg-focused");
-      timers.push(window.setTimeout(() => { card.classList.remove("on"); fvid.pause(); }, 450));
+      timers.push(window.setTimeout(() => { if (focusOn) return; card.classList.remove("on"); fvid.pause(); }, 450));
       focusOn = false;
       fcell = null;
     }
@@ -344,12 +385,17 @@ export function RenderWall({ items: ITEMS }: { items: WallItem[] }) {
     };
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") closeFocus(); };
     const onScroll = () => { if (focusOn && Math.abs(scrollY - openY) > 60) closeFocus(); };
+    // The tap that opens the card is followed by a synthetic click on mobile; ignore it.
+    const armClose = () => { closeArmed = true; };
+    const onCloseClick = () => { if (closeArmed) closeFocus(); };
 
     addEventListener("mousemove", onMouse);
     addEventListener("keydown", onKey);
     addEventListener("scroll", onScroll, { passive: true });
-    card.addEventListener("click", closeFocus);
-    dim.addEventListener("click", closeFocus);
+    card.addEventListener("pointerdown", armClose);
+    dim.addEventListener("pointerdown", armClose);
+    card.addEventListener("click", onCloseClick);
+    dim.addEventListener("click", onCloseClick);
 
     return () => {
       visible = false;
@@ -369,8 +415,14 @@ export function RenderWall({ items: ITEMS }: { items: WallItem[] }) {
       stage.removeEventListener("pointerup", onEnd);
       stage.removeEventListener("pointercancel", onEnd);
       stage.removeEventListener("pointerleave", onLeave);
-      card.removeEventListener("click", closeFocus);
-      dim.removeEventListener("click", closeFocus);
+      stage.removeEventListener("touchstart", onTouchStart);
+      stage.removeEventListener("touchmove", onTouchMove);
+      stage.removeEventListener("touchend", onTouchEnd);
+      stage.removeEventListener("touchcancel", onTouchCancel);
+      card.removeEventListener("pointerdown", armClose);
+      dim.removeEventListener("pointerdown", armClose);
+      card.removeEventListener("click", onCloseClick);
+      dim.removeEventListener("click", onCloseClick);
       document.body.classList.remove("pg-focused");
       for (const k in cache) cache[k].remove();
     };
