@@ -4,6 +4,7 @@ import { getSession, TZ } from "@/lib/server/analytics";
 import { SECTION_LABELS } from "@/lib/analytics-types";
 import { fmtClock, fmtCountry, fmtDuration, fmtTime } from "@/lib/format";
 import { BarTable } from "@/components/admin/BarTable";
+import { DeleteVisit } from "@/components/admin/DeleteVisit";
 
 const EVENT_LABELS: Record<string, string> = {
   cv_download: "Downloaded the CV",
@@ -37,6 +38,7 @@ export default async function SessionPage({ params }: { params: Promise<{ sid: s
             {v.city ? ` · ${v.city}` : ""} · {v.device}, {[v.browser, v.os].filter(Boolean).join(", ")} · came from {v.ref ?? "a direct visit"}
           </p>
         </div>
+        <DeleteVisit sid={sid} />
       </div>
 
       <dl className="adm-stats">

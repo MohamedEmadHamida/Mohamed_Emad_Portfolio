@@ -295,3 +295,13 @@ export async function getSession(sid: string): Promise<SessionDetail | null> {
       .sort((a, b) => b.ms - a.ms),
   };
 }
+
+/** Deletes every recorded event of the given visits. Returns how many events were removed. */
+export async function deleteSessions(sids: string[]): Promise<number> {
+  const db = await getDb();
+  if (!db) return 0;
+  const ids = [...new Set(sids.map((s) => String(s).slice(0, 40)).filter(Boolean))].slice(0, 500);
+  if (!ids.length) return 0;
+  const r = await db.collection("events").deleteMany({ sid: { $in: ids } });
+  return r.deletedCount;
+}

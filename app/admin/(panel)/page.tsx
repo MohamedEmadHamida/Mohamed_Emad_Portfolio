@@ -5,6 +5,7 @@ import { SECTION_LABELS } from "@/lib/analytics-types";
 import { fmtCountry, fmtDuration, fmtNum, fmtPct, fmtTime } from "@/lib/format";
 import { BarTable } from "@/components/admin/BarTable";
 import { DailyChart } from "@/components/admin/DailyChart";
+import { VisitsTable } from "@/components/admin/VisitsTable";
 
 const EVENT_LABELS: Record<string, string> = {
   cv_download: "CV downloaded",
@@ -166,55 +167,30 @@ export default async function AnalyticsPage({ searchParams }: { searchParams: Pr
             <section className="adm-card wide">
               <div className="adm-card-head">
                 <h2>Recent visits</h2>
-                <span className="adm-note">Open a visit to see what that visitor did, page by page</span>
+                <span className="adm-note">Open a visit to see what that visitor did, or tick visits to delete them</span>
               </div>
               {o.recent.length === 0 ? (
                 <p className="adm-empty">No visits yet.</p>
               ) : (
-                <div className="adm-scroll">
-                  <table className="adm-table">
-                    <thead>
-                      <tr>
-                        <th>When</th>
-                        <th>From</th>
-                        <th>Device</th>
-                        <th>Came from</th>
-                        <th>Landed on</th>
-                        <th className="num">Pages</th>
-                        <th className="num">Time</th>
-                        <th>Did</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {o.recent.map((s) => (
-                        <tr key={s.sid}>
-                          <td>
-                            <Link href={`/admin/sessions/${s.sid}`}>{fmtTime(s.start, TZ)}</Link>
-                          </td>
-                          <td>
-                            {fmtCountry(s.country)}
-                            {s.city && <span className="adm-muted"> · {s.city}</span>}
-                          </td>
-                          <td>
-                            {s.device}
-                            <span className="adm-muted"> · {[s.browser, s.os].filter(Boolean).join(", ")}</span>
-                          </td>
-                          <td>{s.ref ?? <span className="adm-muted">Direct</span>}</td>
-                          <td>{s.landing}</td>
-                          <td className="num">{s.pages}</td>
-                          <td className="num">{fmtDuration(s.ms)}</td>
-                          <td>
-                            {[...new Set(s.events)].map((e) => (
-                              <span key={e} className={e === "cv_download" || e === "asset_download" || e === "contact_email" || e === "form_submit" ? "adm-chip hot" : "adm-chip"}>
-                                {EVENT_LABELS[e] ?? e}
-                              </span>
-                            ))}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
+                <VisitsTable
+                  rows={o.recent.map((s) => ({
+                    sid: s.sid,
+                    when: fmtTime(s.start, TZ),
+                    from: fmtCountry(s.country),
+                    city: s.city,
+                    device: s.device,
+                    agent: [s.browser, s.os].filter(Boolean).join(", "),
+                    ref: s.ref,
+                    landing: s.landing,
+                    pages: s.pages,
+                    time: fmtDuration(s.ms),
+                    events: [...new Set(s.events)].map((e) => ({
+                      key: e,
+                      label: EVENT_LABELS[e] ?? e,
+                      hot: e === "cv_download" || e === "asset_download" || e === "contact_email" || e === "form_submit",
+                    })),
+                  }))}
+                />
               )}
             </section>
           </div>
