@@ -403,9 +403,14 @@ form{display:grid;gap:1.75rem}
 .proj-cover img{object-fit:cover}
 .proj-body{margin:4rem 0 0 auto;max-width:46rem;display:grid;gap:1.25rem;font-size:1.25rem;line-height:1.55;color:var(--muted)}
 .proj-film{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background:#000}
+.proj-cover.is-narrow{max-width:48rem;margin-inline:auto}
 /* Masonry: two columns on wider screens, each item at its natural shape. */
 .proj-gallery{margin-top:var(--gutter);columns:1;column-gap:var(--gutter)}
 @media (min-width:768px){.proj-gallery{columns:2}}
+/* Gallery sizes: large is full width, small is a third (half on phones). Medium is the default above. */
+.proj-gallery.is-large{columns:1}
+.proj-gallery.is-small{columns:2}
+@media (min-width:768px){.proj-gallery.is-small{columns:3}}
 .proj-gallery li{break-inside:avoid;margin-bottom:var(--gutter)}
 .proj-gallery img,.proj-gallery video{display:block;width:100%;height:auto;border-radius:.125rem;background:var(--surface)}
 .proj-cap{display:block;margin-top:.6rem;color:var(--muted)}

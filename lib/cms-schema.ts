@@ -84,6 +84,16 @@ export const SECTIONS: SectionDef[] = [
         { k: "image", label: "Cover image", type: "image", folder: "projects" },
         t("alt", "Cover image description (for screen readers)"),
         { k: "video", label: "Film", type: "media", folder: "projects", optional: true, help: "A webm/mp4 shown in place of the cover, with sound and controls. The cover image is its poster." },
+        {
+          k: "videoSize",
+          label: "Film size",
+          type: "select",
+          optional: true,
+          options: [
+            { value: "wide", label: "Wide — full width (default)" },
+            { value: "narrow", label: "Narrow — smaller player in the middle" },
+          ],
+        },
         t("kind", "Type", { help: "e.g. Personal project, Client work" }),
         t("tools", "Tools"),
         { k: "url", label: "External link", type: "url", optional: true, help: "Behance, ArtStation, Vimeo…" },
@@ -99,7 +109,22 @@ export const SECTIONS: SectionDef[] = [
           titleKey: "alt",
           itemLabel: "image",
           bulkUpload: { src: "src", alt: "alt", folder: "gallery" },
-          item: [{ k: "src", label: "Image or video", type: "media", folder: "gallery" }, t("alt", "Caption", { optional: true })],
+          item: [
+            { k: "src", label: "Image or video", type: "media", folder: "gallery" },
+            t("alt", "Caption", { optional: true }),
+            {
+              k: "size",
+              label: "Size",
+              type: "select",
+              optional: true,
+              help: "Videos get a player with sound and controls. Large shows a video wide, Medium or Small shows it narrow.",
+              options: [
+                { value: "medium", label: "Medium — half width (default)" },
+                { value: "large", label: "Large — full width" },
+                { value: "small", label: "Small — one third" },
+              ],
+            },
+          ],
         },
       ],
     },
@@ -253,6 +278,7 @@ export function sanitize(field: Field, value: unknown, path: string, errors: str
     }
     case "select": {
       const s = typeof value === "string" ? value : "";
+      if (!s && field.optional) return undefined;
       return field.options.some((o) => o.value === s) ? s : need("pick one of the options");
     }
     case "strings": {
