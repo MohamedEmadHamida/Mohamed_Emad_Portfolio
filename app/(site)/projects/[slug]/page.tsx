@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { categoryLabel } from "@/lib/content";
+import { categoryLabel, type GallerySize, type Project } from "@/lib/content";
 import { vars } from "@/lib/client";
 import { getContent, getProjectBySlug } from "@/lib/server/content-store";
 import { SplitTitle } from "@/components/ui/SplitTitle";
@@ -35,6 +35,27 @@ function externalLabel(url: string) {
   if (url.includes("vimeo.com") || url.includes("youtube.com")) return "Watch the film";
   return "View project";
 }
+
+type GalleryItem = NonNullable<Project["gallery"]>[number];
+
+/** Consecutive gallery items of the same size, laid out together so each run keeps its masonry. */
+function galleryRuns(items: GalleryItem[]) {
+  const runs: { size: GallerySize; items: GalleryItem[] }[] = [];
+  for (const g of items) {
+    const size = g.size ?? "medium";
+    const last = runs[runs.length - 1];
+    if (last && last.size === size) last.items.push(g);
+    else runs.push({ size, items: [g] });
+  }
+  return runs;
+}
+
+const IMAGE_SIZES: Record<GallerySize, string> = {
+  large: "100vw",
+  medium: "(min-width:768px) 50vw, 100vw",
+  small: "(min-width:768px) 33vw, 50vw",
+};
+const RUN_COLUMNS: Record<GallerySize, number> = { large: 1, medium: 2, small: 3 };
 
 export default async function ProjectPage({ params }: Params) {
   const { slug } = await params;
@@ -86,7 +107,7 @@ export default async function ProjectPage({ params }: Params) {
           </dl>
         </div>
 
-        <figure className="proj-cover" data-reveal>
+        <figure className={p.video && p.videoSize === "narrow" ? "proj-cover is-narrow" : "proj-cover"} data-reveal>
           {p.video ? (
             <AutoVideo className="proj-film" src={p.video} poster={p.image} label={p.alt} controls />
           ) : (
@@ -104,21 +125,23 @@ export default async function ProjectPage({ params }: Params) {
           </div>
         )}
 
-        {p.gallery && p.gallery.length > 0 && (
-          <ul className="proj-gallery">
-            {p.gallery.map((g, i) => (
-              <li key={g.src} data-reveal style={vars({ "--d": `${(i % 2) * 120}ms` })}>
-                {isVideo(g.src) ? (
-                  <AutoVideo src={g.src} label={g.alt} />
-                ) : (
-                  // Natural size, so tall renders and wide screenshots are shown whole instead of cropped.
-                  <Image src={g.src} alt={g.alt} width={0} height={0} sizes="(min-width:768px) 50vw, 100vw" />
-                )}
-                {g.alt && <span className="label proj-cap">{g.alt}</span>}
-              </li>
-            ))}
-          </ul>
-        )}
+        {p.gallery &&
+          p.gallery.length > 0 &&
+          galleryRuns(p.gallery).map((run, r) => (
+            <ul key={r} className={run.size === "medium" ? "proj-gallery" : `proj-gallery is-${run.size}`}>
+              {run.items.map((g, i) => (
+                <li key={g.src} data-reveal style={vars({ "--d": `${(i % RUN_COLUMNS[run.size]) * 120}ms` })}>
+                  {isVideo(g.src) ? (
+                    <AutoVideo src={g.src} label={g.alt} controls />
+                  ) : (
+                    // Natural size, so tall renders and wide screenshots are shown whole instead of cropped.
+                    <Image src={g.src} alt={g.alt} width={0} height={0} sizes={IMAGE_SIZES[run.size]} />
+                  )}
+                  {g.alt && <span className="label proj-cap">{g.alt}</span>}
+                </li>
+              ))}
+            </ul>
+          ))}
       </article>
 
       {next.slug !== p.slug && (

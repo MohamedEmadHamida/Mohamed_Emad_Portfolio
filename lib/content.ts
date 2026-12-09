@@ -94,6 +94,8 @@ export const projectCategories: { id: ProjectCategory | "all"; label: string }[]
 
 export const categoryLabel = (id: ProjectCategory) => projectCategories.find((c) => c.id === id)?.label ?? id;
 
+export type GallerySize = "large" | "medium" | "small";
+
 export type Project = {
   slug: string;
   title: string;
@@ -113,8 +115,10 @@ export type Project = {
   body?: string[];
   /** Main film (webm/mp4), shown in place of the cover with player controls. The cover is its poster. */
   video?: string;
-  /** Extra images or short looping videos, in public/projects/<slug>/. */
-  gallery?: { src: string; alt: string }[];
+  /** How wide the main film is shown. Missing means wide. */
+  videoSize?: "wide" | "narrow";
+  /** Extra images or short looping videos, in public/projects/<slug>/. Missing size means medium. */
+  gallery?: { src: string; alt: string; size?: GallerySize }[];
 };
 
 
