@@ -95,6 +95,8 @@ export const projectCategories: { id: ProjectCategory | "all"; label: string }[]
 export const categoryLabel = (id: ProjectCategory) => projectCategories.find((c) => c.id === id)?.label ?? id;
 
 export type GallerySize = "large" | "medium" | "small";
+export type GalleryItem = { src: string; alt: string; size?: GallerySize };
+export type ProjectSection = { title?: string; body?: string[]; gallery?: GalleryItem[] };
 
 export type Project = {
   slug: string;
@@ -118,7 +120,9 @@ export type Project = {
   /** How wide the main film is shown. Missing means wide. */
   videoSize?: "wide" | "narrow";
   /** Extra images or short looping videos, in public/projects/<slug>/. Missing size means medium. */
-  gallery?: { src: string; alt: string; size?: GallerySize }[];
+  gallery?: GalleryItem[];
+  /** Extra parts of the page after the gallery, each with its own title, text and gallery. */
+  sections?: ProjectSection[];
 };
 
 

@@ -26,6 +26,33 @@ export type SectionDef = { key: ContentKey; title: string; description: string; 
 const t = (k: string, label: string, extra: Partial<Base> & { max?: number } = {}): Field => ({ k, label, type: "text", ...extra });
 const ta = (k: string, label: string, extra: Partial<Base> & { max?: number } = {}): Field => ({ k, label, type: "textarea", ...extra });
 
+/** Project gallery: used for the main gallery and for each section's gallery. */
+const galleryField: Field = {
+  k: "gallery",
+  label: "Gallery",
+  type: "list",
+  optional: true,
+  titleKey: "alt",
+  itemLabel: "image",
+  bulkUpload: { src: "src", alt: "alt", folder: "gallery" },
+  item: [
+    { k: "src", label: "Image or video", type: "media", folder: "gallery" },
+    t("alt", "Caption", { optional: true }),
+    {
+      k: "size",
+      label: "Size",
+      type: "select",
+      optional: true,
+      help: "Videos get a player with sound and controls. Large shows a video wide, Medium or Small shows it narrow.",
+      options: [
+        { value: "medium", label: "Medium — half width (default)" },
+        { value: "large", label: "Large — full width" },
+        { value: "small", label: "Small — one third" },
+      ],
+    },
+  ],
+};
+
 export const SECTIONS: SectionDef[] = [
   {
     key: "site",
@@ -101,29 +128,19 @@ export const SECTIONS: SectionDef[] = [
         t("year", "Year", { optional: true }),
         t("role", "Your role", { optional: true }),
         { k: "body", label: "Write-up paragraphs", type: "strings", multiline: true, optional: true, itemLabel: "paragraph" },
+        galleryField,
         {
-          k: "gallery",
-          label: "Gallery",
+          k: "sections",
+          label: "Sections",
           type: "list",
           optional: true,
-          titleKey: "alt",
-          itemLabel: "image",
-          bulkUpload: { src: "src", alt: "alt", folder: "gallery" },
+          titleKey: "title",
+          itemLabel: "section",
+          help: "Extra parts of the project page, shown in order after the gallery above. Each has its own title, text and gallery.",
           item: [
-            { k: "src", label: "Image or video", type: "media", folder: "gallery" },
-            t("alt", "Caption", { optional: true }),
-            {
-              k: "size",
-              label: "Size",
-              type: "select",
-              optional: true,
-              help: "Videos get a player with sound and controls. Large shows a video wide, Medium or Small shows it narrow.",
-              options: [
-                { value: "medium", label: "Medium — half width (default)" },
-                { value: "large", label: "Large — full width" },
-                { value: "small", label: "Small — one third" },
-              ],
-            },
+            t("title", "Section title", { optional: true }),
+            { k: "body", label: "Paragraphs", type: "strings", multiline: true, optional: true, itemLabel: "paragraph" },
+            galleryField,
           ],
         },
       ],

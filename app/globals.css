@@ -414,6 +414,11 @@ form{display:grid;gap:1.75rem}
 .proj-gallery li{break-inside:avoid;margin-bottom:var(--gutter)}
 .proj-gallery img,.proj-gallery video{display:block;width:100%;height:auto;border-radius:.125rem;background:var(--surface)}
 .proj-cap{display:block;margin-top:.6rem;color:var(--muted)}
+/* Extra sections of a project page: a divider, a title, then the same text and gallery styles as above. */
+.proj-section{margin-top:6rem;padding-top:2.5rem;border-top:1px solid var(--line)}
+.proj-sec-title{font-size:2.5rem;line-height:.95}
+@media (min-width:640px){.proj-sec-title{font-size:4rem}}
+.proj-sec-title + .proj-body{margin-top:2.5rem}
 .next-proj{padding-top:0}
 .next-link{display:grid;gap:1rem;border-top:1px solid var(--line);padding-top:2.5rem}
 @media (min-width:768px){.next-link{grid-template-columns:1fr 40%;align-items:end}.next-link .label{grid-column:1/-1}}
